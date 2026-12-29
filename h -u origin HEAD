@@ -1,0 +1,47 @@
+[33mcommit 245980ac94b0a6612d0b83ed799fb5521c9f3f34[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: Aditi Raj Sharma <aditiraj2507@gmail.com>
+Date:   Wed Dec 30 01:06:57 2026 +0530
+
+    Add RAG project files
+
+ .env.example | 2 [32m+[m[31m-[m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[33mcommit fe4510041b32ebfcde1ee74b6eeefb5f12eb6312[m
+Author: Aditi Raj Sharma <aditiraj2507@gmail.com>
+Date:   Wed Dec 30 00:50:28 2026 +0530
+
+    Add RAG project files
+
+ .env.example | 2 [32m+[m[31m-[m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[33mcommit a93e479a32630269166c605f0982b04d04206a3f[m
+Author: Aditi Raj Sharma <aditiraj2507@gmail.com>
+Date:   Wed Dec 30 00:37:37 2026 +0530
+
+    Add RAG project files
+
+ .env.example               |   9 [32m++[m
+ .gitignore                 |  25 [32m+++++[m
+ .streamlit/config.toml     |  39 [32m++++++++[m
+ README.md                  |  90 [32m++++++++++++++++++[m
+ app.py                     | 232 [32m+++++++++++++++++++++++++++++++++++++++++++++[m
+ requirements.txt           |  20 [32m++++[m
+ src/__init__.py            |   1 [32m+[m
+ src/chunker.py             |  91 [32m++++++++++++++++++[m
+ src/config.py              |  77 [32m+++++++++++++++[m
+ src/embeddings.py          |  34 [32m+++++++[m
+ src/pdf_loader.py          | 106 [32m+++++++++++++++++++++[m
+ src/rag_pipeline.py        | 164 [32m++++++++++++++++++++++++++++++++[m
+ src/vector_store.py        | 122 [32m++++++++++++++++++++++++[m
+ tests/__init__.py          |   1 [32m+[m
+ tests/test_app.py          | 117 [32m+++++++++++++++++++++++[m
+ tests/test_chunker.py      |  52 [32m++++++++++[m
+ tests/test_config.py       |  43 [32m+++++++++[m
+ tests/test_embeddings.py   |  53 [32m+++++++++++[m
+ tests/test_end_to_end.py   | 114 [32m++++++++++++++++++++++[m
+ tests/test_pdf_loader.py   | 139 [32m+++++++++++++++++++++++++++[m
+ tests/test_rag_pipeline.py | 114 [32m++++++++++++++++++++++[m
+ tests/test_vector_store.py | 110 [32m+++++++++++++++++++++[m
+ 22 files changed, 1753 insertions(+)
