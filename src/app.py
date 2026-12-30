@@ -55,19 +55,19 @@ def init_session_state() -> None:
 def render_background_atmosphere(dimmed: bool) -> None:
     """Render an interactive 40px starfield canvas and warm bottom wave."""
     canvas_opacity = "0.28" if dimmed else "0.95"
-    wave_opacity = "0.20" if dimmed else "0.75"
+    wave_opacity = "0.20" if dimmed else "0.80"
 
     st.html(
         f"""
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-            .stApp {{
-                background-color: #050507;
+            html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+                background-color: #050507 !important;
                 font-family: 'Figtree', sans-serif;
             }}
             [data-testid="stHeader"] {{
-                background: transparent;
+                background: transparent !important;
                 z-index: 3;
             }}
             [data-testid="stSidebarCollapsedControl"] {{
@@ -95,28 +95,37 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 position: absolute;
                 left: -12%;
                 right: -12%;
-                bottom: -150px;
-                height: 340px;
+                bottom: -140px;
+                height: 360px;
                 opacity: {wave_opacity};
                 background:
-                    radial-gradient(60% 70% at 50% 85%, rgba(217, 119, 6, 0.24) 0%, rgba(180, 83, 9, 0.11) 45%, transparent 75%),
-                    radial-gradient(45% 55% at 32% 92%, rgba(245, 158, 11, 0.15) 0%, transparent 70%),
-                    radial-gradient(45% 55% at 68% 92%, rgba(234, 88, 12, 0.15) 0%, transparent 70%);
+                    radial-gradient(60% 70% at 50% 85%, rgba(217, 119, 6, 0.26) 0%, rgba(180, 83, 9, 0.12) 45%, transparent 75%),
+                    radial-gradient(45% 55% at 32% 92%, rgba(245, 158, 11, 0.16) 0%, transparent 70%),
+                    radial-gradient(45% 55% at 68% 92%, rgba(234, 88, 12, 0.16) 0%, transparent 70%);
                 filter: blur(28px);
                 pointer-events: none !important;
             }}
             .stMainBlockContainer {{
                 position: relative;
                 z-index: 1;
+                padding-bottom: 1rem !important;
+            }}
+            .st-key-hero_center {{
+                min-height: calc(100vh - 210px);
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: center !important;
+                align-items: center !important;
+                gap: 1.5rem;
             }}
             .cka-hero-wrap {{
                 text-align: center;
-                padding: 5.5rem 1rem 2rem 1rem;
+                padding: 0 1rem;
             }}
             .cka-hero-title {{
                 margin: 0;
                 font-family: 'Figtree', sans-serif;
-                font-size: clamp(2.75rem, 6.5vw, 5rem);
+                font-size: clamp(2.75rem, 6vw, 5rem);
                 font-weight: 600;
                 line-height: 1.04;
                 letter-spacing: -0.035em;
@@ -126,40 +135,74 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 background-clip: text;
             }}
             .st-key-hero_search_box {{
-                max-width: 400px;
-                margin: 0 auto;
+                width: min(400px, calc(100vw - 2rem)) !important;
+                max-width: 400px !important;
+                margin: 0 auto !important;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] {{
-                background-color: #0B0B0F;
-                border: 1px solid #27272A;
-                border-radius: 12px;
-                min-height: 44px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+                background-color: #0B0B0F !important;
+                border: 1px solid #27272A !important;
+                border-radius: 14px !important;
+                height: 56px !important;
+                min-height: 56px !important;
+                max-height: 56px !important;
+                display: flex !important;
+                align-items: center !important;
+                padding: 0 0.55rem !important;
+                box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+            }}
+            .st-key-hero_search_box [data-testid="stChatInput"] > div {{
+                display: flex !important;
+                align-items: center !important;
+                width: 100% !important;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] textarea {{
-                font-family: 'Figtree', sans-serif;
-                font-size: 0.92rem;
-                padding: 0.55rem 0.75rem;
-                min-height: 38px;
+                font-family: 'Figtree', sans-serif !important;
+                font-size: 0.94rem !important;
+                line-height: 24px !important;
+                height: 40px !important;
+                min-height: 40px !important;
+                max-height: 40px !important;
+                padding: 8px 0.75rem !important;
+                overflow: hidden !important;
+                resize: none !important;
             }}
             .st-key-hero_search_box [data-testid="stChatInputSubmitButton"] {{
-                color: #A1A1AA;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                align-self: center !important;
+                height: 36px !important;
+                width: 36px !important;
+                color: #A1A1AA !important;
+                margin: 0 !important;
             }}
             .st-key-marquee_wrapper {{
-                margin-top: 3.5rem;
-                overflow: hidden;
-                width: 100%;
-                mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+                position: fixed !important;
+                left: 0 !important;
+                right: 0 !important;
+                bottom: 1.15rem !important;
+                z-index: 2 !important;
+                width: 100vw !important;
+                overflow: hidden !important;
+                padding: 0.25rem 0 !important;
+                mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
             }}
             .st-key-marquee_row_1 > div,
             .st-key-marquee_row_2 > div {{
                 display: flex !important;
                 flex-direction: row !important;
                 flex-wrap: nowrap !important;
+                align-items: center !important;
                 width: max-content !important;
                 gap: 0.65rem !important;
                 padding: 0.25rem 0 !important;
+            }}
+            .st-key-marquee_row_1 [data-testid="stElementContainer"],
+            .st-key-marquee_row_2 [data-testid="stElementContainer"] {{
+                width: auto !important;
+                flex: 0 0 auto !important;
             }}
             .st-key-marquee_row_1 > div {{
                 animation: cka-marquee-left 42s linear infinite;
@@ -182,6 +225,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 border-radius: 999px !important;
                 padding: 0.42rem 0.95rem !important;
                 white-space: nowrap !important;
+                width: auto !important;
                 transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
             }}
             .st-key-marquee_wrapper button:hover {{
@@ -198,11 +242,18 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 100% {{ transform: translateX(0); }}
             }}
             @media (max-width: 640px) {{
-                .cka-hero-wrap {{
-                    padding-top: 3rem;
+                .st-key-hero_center {{
+                    min-height: calc(100vh - 230px);
+                }}
+                .cka-hero-title {{
+                    font-size: 2.5rem;
                 }}
                 .st-key-marquee_wrapper {{
-                    margin-top: 2.25rem;
+                    bottom: 0.75rem !important;
+                }}
+                .st-key-marquee_wrapper button {{
+                    font-size: 0.66rem !important;
+                    padding: 0.35rem 0.75rem !important;
                 }}
             }}
             @media (prefers-reduced-motion: reduce) {{
@@ -229,8 +280,8 @@ def render_background_atmosphere(dimmed: bool) -> None:
 
                 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
                 const GRID = 40;
-                const REPEL_RADIUS = 130;
-                const REPEL_FORCE = 26;
+                const REPEL_RADIUS = 145;
+                const REPEL_FORCE = 28;
                 let stars = [];
                 let mouse = {{ x: -9999, y: -9999, active: false }};
                 let rafId = null;
@@ -252,7 +303,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                         for (let c = 0; c < cols; c++) {{
                             const hx = c * GRID + GRID * 0.5;
                             const hy = r * GRID + GRID * 0.5;
-                            const shape = (r * 7 + c * 13) % 3; // 0: dot, 1: plus, 2: diamond
+                            const shape = (r * 7 + c * 13) % 3; // 0: 4-pt sparkle, 1: plus, 2: diamond
                             stars.push({{
                                 hx,
                                 hy,
@@ -262,7 +313,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                                 vy: 0,
                                 glow: 0,
                                 shape,
-                                size: shape === 0 ? 1.15 : 1.75,
+                                size: 4.2 + ((r + c) % 2) * 0.8, // 8-10px visual span
                                 trail: [],
                             }});
                         }}
@@ -273,23 +324,35 @@ def render_background_atmosphere(dimmed: bool) -> None:
                     ctx.fillStyle = color;
                     ctx.strokeStyle = color;
                     if (shape === 0) {{
+                        // 4-point sparkle star
+                        const inner = size * 0.28;
                         ctx.beginPath();
-                        ctx.arc(x, y, size, 0, Math.PI * 2);
+                        ctx.moveTo(x, y - size);
+                        ctx.lineTo(x + inner, y - inner);
+                        ctx.lineTo(x + size, y);
+                        ctx.lineTo(x + inner, y + inner);
+                        ctx.lineTo(x, y + size);
+                        ctx.lineTo(x - inner, y + inner);
+                        ctx.lineTo(x - size, y);
+                        ctx.lineTo(x - inner, y - inner);
+                        ctx.closePath();
                         ctx.fill();
                     }} else if (shape === 1) {{
-                        ctx.lineWidth = 1;
+                        // Crisp plus/cross star
+                        ctx.lineWidth = 1.25;
                         ctx.beginPath();
-                        ctx.moveTo(x - size, y);
-                        ctx.lineTo(x + size, y);
-                        ctx.moveTo(x, y - size);
-                        ctx.lineTo(x, y + size);
+                        ctx.moveTo(x - size * 0.85, y);
+                        ctx.lineTo(x + size * 0.85, y);
+                        ctx.moveTo(x, y - size * 0.85);
+                        ctx.lineTo(x, y + size * 0.85);
                         ctx.stroke();
                     }} else {{
+                        // Diamond star
                         ctx.beginPath();
-                        ctx.moveTo(x, y - size * 1.15);
-                        ctx.lineTo(x + size * 0.9, y);
-                        ctx.lineTo(x, y + size * 1.15);
-                        ctx.lineTo(x - size * 0.9, y);
+                        ctx.moveTo(x, y - size * 0.9);
+                        ctx.lineTo(x + size * 0.72, y);
+                        ctx.lineTo(x, y + size * 0.9);
+                        ctx.lineTo(x - size * 0.72, y);
                         ctx.closePath();
                         ctx.fill();
                     }}
@@ -306,7 +369,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                             const dy = s.y - mouse.y;
                             const dist = Math.hypot(dx, dy);
                             if (dist < REPEL_RADIUS && dist > 0.001) {{
-                                const strength = (1 - dist / REPEL_RADIUS);
+                                const strength = 1 - dist / REPEL_RADIUS;
                                 const push = strength * REPEL_FORCE;
                                 s.vx += (dx / dist) * push * 0.14;
                                 s.vy += (dy / dist) * push * 0.14;
@@ -314,28 +377,30 @@ def render_background_atmosphere(dimmed: bool) -> None:
                             }}
                         }}
 
-                        // Spring back to home grid position
-                        s.vx += (s.hx - s.x) * 0.07;
-                        s.vy += (s.hy - s.y) * 0.07;
-                        s.vx *= 0.78;
-                        s.vy *= 0.78;
+                        // Smooth spring return
+                        s.vx += (s.hx - s.x) * 0.065;
+                        s.vy += (s.hy - s.y) * 0.065;
+                        s.vx *= 0.80;
+                        s.vy *= 0.80;
                         s.x += s.vx;
                         s.y += s.vy;
-                        s.glow *= 0.92;
+                        s.glow *= 0.93;
 
                         const moved = Math.hypot(s.x - s.hx, s.y - s.hy);
-                        if (!reducedMotion && moved > 0.6) {{
+                        if (!reducedMotion && moved > 0.5) {{
                             s.trail.push({{ x: s.x, y: s.y }});
-                            if (s.trail.length > 5) s.trail.shift();
+                            if (s.trail.length > 8) s.trail.shift();
                         }} else if (s.trail.length > 0) {{
                             s.trail.shift();
                         }}
 
                         if (s.trail.length > 1) {{
+                            ctx.lineCap = "round";
                             for (let t = 0; t < s.trail.length - 1; t++) {{
-                                const alpha = ((t + 1) / s.trail.length) * 0.35 * Math.min(1, s.glow + 0.25);
+                                const progress = (t + 1) / s.trail.length;
+                                const alpha = progress * 0.45 * Math.min(1, s.glow + 0.25);
                                 ctx.strokeStyle = `rgba(245, 180, 65, ${{alpha.toFixed(3)}})`;
-                                ctx.lineWidth = 1;
+                                ctx.lineWidth = 1.1 + progress * 1.4;
                                 ctx.beginPath();
                                 ctx.moveTo(s.trail[t].x, s.trail[t].y);
                                 ctx.lineTo(s.trail[t + 1].x, s.trail[t + 1].y);
@@ -344,11 +409,11 @@ def render_background_atmosphere(dimmed: bool) -> None:
                         }}
 
                         const g = Math.min(1, s.glow);
-                        const r = Math.round(120 + g * 131);
-                        const gr = Math.round(120 + g * 71);
-                        const b = Math.round(130 - g * 80);
-                        const a = 0.22 + g * 0.75;
-                        drawShape(s.x, s.y, s.size + g * 0.7, s.shape, `rgba(${{r}},${{gr}},${{b}},${{a.toFixed(3)}})`);
+                        const r = Math.round(145 + g * 106);
+                        const gr = Math.round(145 + g * 46);
+                        const b = Math.round(155 - g * 105);
+                        const a = 0.28 + g * 0.70;
+                        drawShape(s.x, s.y, s.size + g * 1.2, s.shape, `rgba(${{r}},${{gr}},${{b}},${{a.toFixed(3)}})`);
                     }}
 
                     if (!reducedMotion) {{
@@ -511,26 +576,27 @@ prompt: str | None = None
 if not has_messages:
     hero_slot = st.empty()
     with hero_slot.container():
-        st.html(
-            """
-            <div class="cka-hero-wrap">
-                <h1 class="cka-hero-title">Ask your<br>documents anything</h1>
-            </div>
-            """
-        )
-        with st.container(key="hero_search_box"):
-            prompt = st.chat_input(
-                "What do you want to know?",
-                submit_mode="disable",
-                key="chat_input",
+        with st.container(key="hero_center"):
+            st.html(
+                """
+                <div class="cka-hero-wrap">
+                    <h1 class="cka-hero-title">Ask your<br>documents anything</h1>
+                </div>
+                """
             )
+            with st.container(key="hero_search_box"):
+                prompt = st.chat_input(
+                    "What do you want to know?",
+                    submit_mode="disable",
+                    key="chat_input",
+                )
         with st.container(key="marquee_wrapper"):
-            with st.container(key="marquee_row_1"):
+            with st.container(key="marquee_row_1", horizontal=True):
                 for copy_idx in range(2):
                     for idx, (label, question) in enumerate(SUGGESTIONS_ROW_1):
                         if st.button(label, key=f"suggestion_r1_{copy_idx}_{idx}"):
                             prompt = question
-            with st.container(key="marquee_row_2"):
+            with st.container(key="marquee_row_2", horizontal=True):
                 for copy_idx in range(2):
                     for idx, (label, question) in enumerate(SUGGESTIONS_ROW_2):
                         if st.button(label, key=f"suggestion_r2_{copy_idx}_{idx}"):
