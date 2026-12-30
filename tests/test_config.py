@@ -39,5 +39,12 @@ class TestConfig(unittest.TestCase):
                 load_settings()
 
 
+    def test_require_api_key_raises_for_your_placeholder(self) -> None:
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "your_custom_placeholder"}, clear=True):
+            settings = load_settings()
+            self.assertFalse(settings.is_api_key_configured)
+            with self.assertRaises(ValueError):
+                settings.require_api_key()
+
 if __name__ == "__main__":
     unittest.main()

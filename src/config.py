@@ -44,9 +44,14 @@ class Settings:
     chroma_persist_dir: Path
     collection_name: str
 
+    @property
+    def is_api_key_configured(self) -> bool:
+        """Return True when a non-placeholder Gemini API key is set."""
+        return bool(self.gemini_api_key) and not self.gemini_api_key.startswith("your_")
+
     def require_api_key(self) -> str:
         """Return the Gemini API key or raise a helpful error if it is missing."""
-        if not self.gemini_api_key or self.gemini_api_key == "your_gemini_api_key_here":
+        if not self.is_api_key_configured:
             raise ValueError(
                 "GEMINI_API_KEY is not configured. "
                 "Copy .env.example to .env and set your Gemini API key."

@@ -155,7 +155,7 @@ st.caption(
     "Upload internal company PDFs in the sidebar and ask questions grounded in their contents."
 )
 
-if not settings.gemini_api_key or settings.gemini_api_key == "your_gemini_api_key_here":
+if not settings.gemini_api_key or settings.gemini_api_key.startswith("your_"):
     st.warning(
         "GEMINI_API_KEY is not configured. Add it to your `.env` file to generate answers.",
         title="API key required",
