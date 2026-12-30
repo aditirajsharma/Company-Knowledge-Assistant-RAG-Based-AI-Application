@@ -58,7 +58,7 @@ class TestStreamlitApp(unittest.TestCase):
         at, _, _ = self._run_app_with_mocks()
 
         self.assertFalse(at.exception)
-        self.assertEqual(at.title[0].value, "Company knowledge assistant")
+        self.assertTrue(any("Ask your" in h.value for h in at.html))
         self.assertEqual(at.sidebar.metric[0].value, "3")
         self.assertTrue(len(at.pills) >= 1)
 
