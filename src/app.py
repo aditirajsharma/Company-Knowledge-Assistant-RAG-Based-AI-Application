@@ -15,11 +15,23 @@ from src.embeddings import EmbeddingModel
 from src.rag_pipeline import RAGPipeline, SourceReference
 from src.vector_store import VectorStore
 
-SUGGESTIONS: dict[str, str] = {
-    ":material/policy: Summarize leave policy": "What is the company leave and PTO policy?",
-    ":material/security: Security and VPN rules": "What are the security, MFA, and VPN requirements?",
-    ":material/receipt_long: Expense reimbursement": "How do expense reimbursements and travel claims work?",
-}
+SUGGESTIONS_ROW_1: list[tuple[str, str]] = [
+    ("Summarize leave policy", "What is the company leave and PTO policy?"),
+    ("Security and VPN rules", "What are the security, MFA, and VPN requirements?"),
+    ("Expense reimbursement", "How do expense reimbursements and travel claims work?"),
+    ("Remote work guidelines", "What is the remote and hybrid work policy?"),
+    ("Onboarding checklist", "What are the steps in the new employee onboarding checklist?"),
+    ("Holiday calendar", "Which public holidays and company days off are listed?"),
+]
+
+SUGGESTIONS_ROW_2: list[tuple[str, str]] = [
+    ("Password policy", "What are the password complexity and rotation rules?"),
+    ("Health benefits", "What health and insurance benefits are covered?"),
+    ("Equipment requests", "How do employees request laptops or office equipment?"),
+    ("Incident reporting", "How should security or IT incidents be reported?"),
+    ("Travel approval", "What is the approval process for business travel?"),
+    ("Performance reviews", "When and how are performance reviews conducted?"),
+]
 
 
 @st.cache_resource
@@ -41,60 +53,57 @@ def init_session_state() -> None:
 
 
 def render_background_atmosphere(dimmed: bool) -> None:
-    """Render a non-blocking starfield grid and warm bottom wave glow."""
-    star_opacity = "0.18" if dimmed else "0.52"
-    wave_opacity = "0.22" if dimmed else "0.75"
+    """Render an interactive 40px starfield canvas and warm bottom wave."""
+    canvas_opacity = "0.28" if dimmed else "0.95"
+    wave_opacity = "0.20" if dimmed else "0.75"
 
     st.html(
         f"""
         <style>
+            @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
             .stApp {{
                 background-color: #050507;
+                font-family: 'Figtree', sans-serif;
             }}
             [data-testid="stHeader"] {{
                 background: transparent;
+                z-index: 3;
+            }}
+            [data-testid="stSidebarCollapsedControl"] {{
+                visibility: visible !important;
+                opacity: 1 !important;
+                color: #E4E4E7 !important;
+                z-index: 4;
             }}
             .cka-bg-layer {{
                 position: fixed;
                 inset: 0;
-                pointer-events: none;
+                pointer-events: none !important;
                 z-index: 0;
                 overflow: hidden;
             }}
-            .cka-stars {{
+            #cka-star-canvas {{
                 position: absolute;
-                inset: -20px;
-                opacity: {star_opacity};
-                background-image:
-                    radial-gradient(1px 1px at 24px 36px, rgba(255, 255, 255, 0.55) 100%, transparent),
-                    radial-gradient(1px 1px at 96px 84px, rgba(255, 255, 255, 0.30) 100%, transparent),
-                    radial-gradient(1.2px 1.2px at 148px 28px, rgba(255, 255, 255, 0.40) 100%, transparent),
-                    radial-gradient(1px 1px at 64px 140px, rgba(255, 255, 255, 0.25) 100%, transparent);
-                background-size: 180px 180px;
-                animation: cka-star-drift 48s linear infinite;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                opacity: {canvas_opacity};
+                pointer-events: none !important;
             }}
             .cka-wave-glow {{
                 position: absolute;
                 left: -12%;
                 right: -12%;
-                bottom: -140px;
-                height: 360px;
+                bottom: -150px;
+                height: 340px;
                 opacity: {wave_opacity};
                 background:
-                    radial-gradient(60% 70% at 50% 85%, rgba(217, 119, 6, 0.26) 0%, rgba(180, 83, 9, 0.12) 45%, transparent 75%),
-                    radial-gradient(45% 55% at 32% 92%, rgba(245, 158, 11, 0.16) 0%, transparent 70%),
-                    radial-gradient(45% 55% at 68% 92%, rgba(234, 88, 12, 0.16) 0%, transparent 70%);
+                    radial-gradient(60% 70% at 50% 85%, rgba(217, 119, 6, 0.24) 0%, rgba(180, 83, 9, 0.11) 45%, transparent 75%),
+                    radial-gradient(45% 55% at 32% 92%, rgba(245, 158, 11, 0.15) 0%, transparent 70%),
+                    radial-gradient(45% 55% at 68% 92%, rgba(234, 88, 12, 0.15) 0%, transparent 70%);
                 filter: blur(28px);
-                animation: cka-wave-float 14s ease-in-out infinite alternate;
-            }}
-            .cka-wave-line {{
-                position: absolute;
-                left: -5%;
-                right: -5%;
-                bottom: 0;
-                height: 180px;
-                opacity: {wave_opacity};
-                animation: cka-wave-float 16s ease-in-out infinite alternate-reverse;
+                pointer-events: none !important;
             }}
             .stMainBlockContainer {{
                 position: relative;
@@ -102,90 +111,278 @@ def render_background_atmosphere(dimmed: bool) -> None:
             }}
             .cka-hero-wrap {{
                 text-align: center;
-                padding: 4.5rem 1rem 1.75rem 1rem;
+                padding: 5.5rem 1rem 2rem 1rem;
             }}
             .cka-hero-title {{
                 margin: 0;
-                font-size: clamp(2.25rem, 5vw, 3.75rem);
+                font-family: 'Figtree', sans-serif;
+                font-size: clamp(2.75rem, 6.5vw, 5rem);
                 font-weight: 600;
-                line-height: 1.08;
-                letter-spacing: -0.03em;
-                background: linear-gradient(180deg, #FFFFFF 0%, #9CA3AF 100%);
+                line-height: 1.04;
+                letter-spacing: -0.035em;
+                background: linear-gradient(180deg, #FFFFFF 0%, #8E8E98 100%);
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
                 background-clip: text;
             }}
-            .cka-hero-sub {{
-                margin: 0.9rem auto 0 auto;
-                max-width: 34rem;
-                color: #A1A1AA;
-                font-size: 0.95rem;
-                line-height: 1.5;
-            }}
             .st-key-hero_search_box {{
-                max-width: 620px;
+                max-width: 400px;
                 margin: 0 auto;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] {{
                 background-color: #0B0B0F;
                 border: 1px solid #27272A;
-                border-radius: 14px;
-                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+                border-radius: 12px;
+                min-height: 44px;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] textarea {{
-                padding-left: 2.35rem;
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: 0.75rem 0.7rem;
+                font-family: 'Figtree', sans-serif;
+                font-size: 0.92rem;
+                padding: 0.55rem 0.75rem;
+                min-height: 38px;
             }}
-            .st-key-hero_suggestions {{
-                max-width: 660px;
-                margin: 0.65rem auto 0 auto;
-                text-align: center;
+            .st-key-hero_search_box [data-testid="stChatInputSubmitButton"] {{
+                color: #A1A1AA;
             }}
-            @keyframes cka-star-drift {{
-                0% {{ transform: translate3d(0, 0, 0); }}
-                100% {{ transform: translate3d(-45px, -45px, 0); }}
+            .st-key-marquee_wrapper {{
+                margin-top: 3.5rem;
+                overflow: hidden;
+                width: 100%;
+                mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
             }}
-            @keyframes cka-wave-float {{
-                0% {{ transform: translate3d(-1.5%, 4px, 0) scaleY(0.98); }}
-                100% {{ transform: translate3d(1.5%, -6px, 0) scaleY(1.03); }}
+            .st-key-marquee_row_1 > div,
+            .st-key-marquee_row_2 > div {{
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
+                width: max-content !important;
+                gap: 0.65rem !important;
+                padding: 0.25rem 0 !important;
+            }}
+            .st-key-marquee_row_1 > div {{
+                animation: cka-marquee-left 42s linear infinite;
+            }}
+            .st-key-marquee_row_2 > div {{
+                animation: cka-marquee-right 46s linear infinite;
+            }}
+            .st-key-marquee_wrapper:hover .st-key-marquee_row_1 > div,
+            .st-key-marquee_wrapper:hover .st-key-marquee_row_2 > div {{
+                animation-play-state: paused;
+            }}
+            .st-key-marquee_wrapper button {{
+                font-family: 'JetBrains Mono', monospace !important;
+                text-transform: uppercase !important;
+                font-size: 0.72rem !important;
+                letter-spacing: 0.06em !important;
+                background-color: #0B0B0F !important;
+                border: 1px solid #27272A !important;
+                color: #A1A1AA !important;
+                border-radius: 999px !important;
+                padding: 0.42rem 0.95rem !important;
+                white-space: nowrap !important;
+                transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+            }}
+            .st-key-marquee_wrapper button:hover {{
+                color: #FFFFFF !important;
+                border-color: #52525B !important;
+                background-color: #141419 !important;
+            }}
+            @keyframes cka-marquee-left {{
+                0% {{ transform: translateX(0); }}
+                100% {{ transform: translateX(-50%); }}
+            }}
+            @keyframes cka-marquee-right {{
+                0% {{ transform: translateX(-50%); }}
+                100% {{ transform: translateX(0); }}
             }}
             @media (max-width: 640px) {{
                 .cka-hero-wrap {{
-                    padding-top: 2.5rem;
+                    padding-top: 3rem;
+                }}
+                .st-key-marquee_wrapper {{
+                    margin-top: 2.25rem;
                 }}
             }}
             @media (prefers-reduced-motion: reduce) {{
-                .cka-stars,
-                .cka-wave-glow,
-                .cka-wave-line {{
+                .st-key-marquee_row_1 > div,
+                .st-key-marquee_row_2 > div {{
                     animation: none !important;
                 }}
             }}
         </style>
         <div class="cka-bg-layer" aria-hidden="true">
-            <div class="cka-stars"></div>
+            <canvas id="cka-star-canvas"></canvas>
             <div class="cka-wave-glow"></div>
-            <svg class="cka-wave-line" viewBox="0 0 1440 200" preserveAspectRatio="none">
-                <defs>
-                    <linearGradient id="ckaWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="rgba(217, 119, 6, 0)" />
-                        <stop offset="30%" stop-color="rgba(245, 158, 11, 0.28)" />
-                        <stop offset="50%" stop-color="rgba(251, 191, 36, 0.42)" />
-                        <stop offset="70%" stop-color="rgba(234, 88, 12, 0.28)" />
-                        <stop offset="100%" stop-color="rgba(217, 119, 6, 0)" />
-                    </linearGradient>
-                </defs>
-                <path
-                    d="M0,120 C240,65 480,175 720,120 C960,65 1200,165 1440,110"
-                    fill="none"
-                    stroke="url(#ckaWaveStroke)"
-                    stroke-width="1.6"
-                />
-            </svg>
         </div>
-        """
+        <script>
+            (() => {{
+                const canvas = document.getElementById("cka-star-canvas");
+                if (!canvas) return;
+                const ctx = canvas.getContext("2d");
+                if (!ctx) return;
+
+                if (window.__ckaStarCleanup) {{
+                    window.__ckaStarCleanup();
+                }}
+
+                const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                const GRID = 40;
+                const REPEL_RADIUS = 130;
+                const REPEL_FORCE = 26;
+                let stars = [];
+                let mouse = {{ x: -9999, y: -9999, active: false }};
+                let rafId = null;
+
+                function buildGrid() {{
+                    const dpr = window.devicePixelRatio || 1;
+                    const w = window.innerWidth;
+                    const h = window.innerHeight;
+                    canvas.width = Math.floor(w * dpr);
+                    canvas.height = Math.floor(h * dpr);
+                    canvas.style.width = w + "px";
+                    canvas.style.height = h + "px";
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    stars = [];
+                    const cols = Math.ceil(w / GRID) + 1;
+                    const rows = Math.ceil(h / GRID) + 1;
+                    for (let r = 0; r < rows; r++) {{
+                        for (let c = 0; c < cols; c++) {{
+                            const hx = c * GRID + GRID * 0.5;
+                            const hy = r * GRID + GRID * 0.5;
+                            const shape = (r * 7 + c * 13) % 3; // 0: dot, 1: plus, 2: diamond
+                            stars.push({{
+                                hx,
+                                hy,
+                                x: hx,
+                                y: hy,
+                                vx: 0,
+                                vy: 0,
+                                glow: 0,
+                                shape,
+                                size: shape === 0 ? 1.15 : 1.75,
+                                trail: [],
+                            }});
+                        }}
+                    }}
+                }}
+
+                function drawShape(x, y, size, shape, color) {{
+                    ctx.fillStyle = color;
+                    ctx.strokeStyle = color;
+                    if (shape === 0) {{
+                        ctx.beginPath();
+                        ctx.arc(x, y, size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }} else if (shape === 1) {{
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(x - size, y);
+                        ctx.lineTo(x + size, y);
+                        ctx.moveTo(x, y - size);
+                        ctx.lineTo(x, y + size);
+                        ctx.stroke();
+                    }} else {{
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - size * 1.15);
+                        ctx.lineTo(x + size * 0.9, y);
+                        ctx.lineTo(x, y + size * 1.15);
+                        ctx.lineTo(x - size * 0.9, y);
+                        ctx.closePath();
+                        ctx.fill();
+                    }}
+                }}
+
+                function renderFrame() {{
+                    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                    for (let i = 0; i < stars.length; i++) {{
+                        const s = stars[i];
+
+                        if (!reducedMotion && mouse.active) {{
+                            const dx = s.x - mouse.x;
+                            const dy = s.y - mouse.y;
+                            const dist = Math.hypot(dx, dy);
+                            if (dist < REPEL_RADIUS && dist > 0.001) {{
+                                const strength = (1 - dist / REPEL_RADIUS);
+                                const push = strength * REPEL_FORCE;
+                                s.vx += (dx / dist) * push * 0.14;
+                                s.vy += (dy / dist) * push * 0.14;
+                                s.glow = Math.max(s.glow, strength);
+                            }}
+                        }}
+
+                        // Spring back to home grid position
+                        s.vx += (s.hx - s.x) * 0.07;
+                        s.vy += (s.hy - s.y) * 0.07;
+                        s.vx *= 0.78;
+                        s.vy *= 0.78;
+                        s.x += s.vx;
+                        s.y += s.vy;
+                        s.glow *= 0.92;
+
+                        const moved = Math.hypot(s.x - s.hx, s.y - s.hy);
+                        if (!reducedMotion && moved > 0.6) {{
+                            s.trail.push({{ x: s.x, y: s.y }});
+                            if (s.trail.length > 5) s.trail.shift();
+                        }} else if (s.trail.length > 0) {{
+                            s.trail.shift();
+                        }}
+
+                        if (s.trail.length > 1) {{
+                            for (let t = 0; t < s.trail.length - 1; t++) {{
+                                const alpha = ((t + 1) / s.trail.length) * 0.35 * Math.min(1, s.glow + 0.25);
+                                ctx.strokeStyle = `rgba(245, 180, 65, ${{alpha.toFixed(3)}})`;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.moveTo(s.trail[t].x, s.trail[t].y);
+                                ctx.lineTo(s.trail[t + 1].x, s.trail[t + 1].y);
+                                ctx.stroke();
+                            }}
+                        }}
+
+                        const g = Math.min(1, s.glow);
+                        const r = Math.round(120 + g * 131);
+                        const gr = Math.round(120 + g * 71);
+                        const b = Math.round(130 - g * 80);
+                        const a = 0.22 + g * 0.75;
+                        drawShape(s.x, s.y, s.size + g * 0.7, s.shape, `rgba(${{r}},${{gr}},${{b}},${{a.toFixed(3)}})`);
+                    }}
+
+                    if (!reducedMotion) {{
+                        rafId = window.requestAnimationFrame(renderFrame);
+                    }}
+                }}
+
+                function onMouseMove(e) {{
+                    mouse.x = e.clientX;
+                    mouse.y = e.clientY;
+                    mouse.active = true;
+                }}
+
+                function onMouseLeave() {{
+                    mouse.active = false;
+                }}
+
+                buildGrid();
+                renderFrame();
+
+                window.addEventListener("mousemove", onMouseMove, {{ passive: true }});
+                window.addEventListener("mouseleave", onMouseLeave);
+                window.addEventListener("resize", buildGrid);
+
+                window.__ckaStarCleanup = () => {{
+                    if (rafId) window.cancelAnimationFrame(rafId);
+                    window.removeEventListener("mousemove", onMouseMove);
+                    window.removeEventListener("mouseleave", onMouseLeave);
+                    window.removeEventListener("resize", buildGrid);
+                }};
+            }})();
+        </script>
+        """,
+        unsafe_allow_javascript=True,
     )
 
 
@@ -318,9 +515,6 @@ if not has_messages:
             """
             <div class="cka-hero-wrap">
                 <h1 class="cka-hero-title">Ask your<br>documents anything</h1>
-                <p class="cka-hero-sub">
-                    Open the sidebar in the top-left to upload company PDFs, then ask a question below.
-                </p>
             </div>
             """
         )
@@ -330,15 +524,17 @@ if not has_messages:
                 submit_mode="disable",
                 key="chat_input",
             )
-        with st.container(key="hero_suggestions"):
-            selected = st.pills(
-                "Suggested questions",
-                list(SUGGESTIONS.keys()),
-                label_visibility="collapsed",
-                key="starter_suggestions",
-            )
-        if selected:
-            prompt = SUGGESTIONS[selected]
+        with st.container(key="marquee_wrapper"):
+            with st.container(key="marquee_row_1"):
+                for copy_idx in range(2):
+                    for idx, (label, question) in enumerate(SUGGESTIONS_ROW_1):
+                        if st.button(label, key=f"suggestion_r1_{copy_idx}_{idx}"):
+                            prompt = question
+            with st.container(key="marquee_row_2"):
+                for copy_idx in range(2):
+                    for idx, (label, question) in enumerate(SUGGESTIONS_ROW_2):
+                        if st.button(label, key=f"suggestion_r2_{copy_idx}_{idx}"):
+                            prompt = question
 
     if prompt:
         hero_slot.empty()
