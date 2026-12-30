@@ -1,4 +1,4 @@
-# 📚 Company Knowledge Assistant
+﻿# 📚 Company Knowledge Assistant
 
 AI-powered RAG assistant that lets employees upload company PDFs and ask questions with grounded, page-cited answers.
 
