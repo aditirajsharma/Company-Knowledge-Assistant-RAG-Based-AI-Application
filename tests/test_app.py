@@ -11,7 +11,7 @@ from src.config import Settings
 from src.rag_pipeline import RAGResponse, SourceReference
 
 
-APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
+APP_PATH = str(Path(__file__).resolve().parents[1] / "src" / "app.py")
 
 
 def _make_fake_settings() -> Settings:

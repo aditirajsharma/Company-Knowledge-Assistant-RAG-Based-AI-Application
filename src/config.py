@@ -72,6 +72,6 @@ def load_settings() -> Settings:
         chunk_size=chunk_size,
         chunk_overlap=chunk_overlap,
         top_k=_get_int_env("TOP_K", 4),
-        chroma_persist_dir=Path(os.getenv("CHROMA_PERSIST_DIR", "./data/chroma_db")),
+        chroma_persist_dir=Path(os.getenv("CHROMA_PERSIST_DIR", "./data/vector_store")),
         collection_name=os.getenv("CHROMA_COLLECTION", "company_knowledge").strip(),
     )

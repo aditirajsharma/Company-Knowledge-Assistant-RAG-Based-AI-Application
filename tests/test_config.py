@@ -20,7 +20,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(settings.chunk_size, 500)
         self.assertEqual(settings.chunk_overlap, 100)
         self.assertEqual(settings.top_k, 4)
-        self.assertEqual(settings.chroma_persist_dir, Path("./data/chroma_db"))
+        self.assertEqual(settings.chroma_persist_dir, Path("./data/vector_store"))
 
     def test_require_api_key_raises_when_missing(self) -> None:
         with patch.dict(os.environ, {"GEMINI_API_KEY": ""}, clear=True):

@@ -22,7 +22,7 @@ class VectorStore:
 
     def __init__(
         self,
-        persist_dir: Path | str | None = "./data/chroma_db",
+        persist_dir: Path | str | None = "./data/vector_store",
         collection_name: str = "company_knowledge",
         client: Any | None = None,
     ) -> None:

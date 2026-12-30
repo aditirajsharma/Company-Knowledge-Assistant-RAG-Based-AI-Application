@@ -33,7 +33,7 @@ class TestEndToEndRAG(unittest.TestCase):
             chunk_size=500,
             chunk_overlap=100,
             top_k=2,
-            chroma_persist_dir=Path("./data/chroma_db"),
+            chroma_persist_dir=Path("./data/vector_store"),
             collection_name="e2e_test",
         )
         self.embedder = MagicMock()

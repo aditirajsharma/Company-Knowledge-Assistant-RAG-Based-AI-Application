@@ -23,3 +23,32 @@ data/chroma_db/
 Thumbs.db
 .vscode/
 .idea/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables
+.env
+.env.*
+
+# Streamlit
+.streamlit/secrets.toml
+
+# IDE
+.vscode/
+.idea/
+
+# Generated data
+data/processed/
+data/vector_store/
+
+# System files
+.DS_Store
+Thumbs.db
+data/documents/
