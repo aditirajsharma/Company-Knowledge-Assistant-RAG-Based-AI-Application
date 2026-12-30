@@ -64,27 +64,93 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 font-family: 'Figtree', sans-serif;
             }}
             [data-testid="stSidebar"] {{
-                font-size: 16px !important;
+                font-size: 18px !important;
+            }}
+            [data-testid="stSidebar"][aria-expanded="true"] {{
+                width: 320px !important;
+                min-width: 320px !important;
+            }}
+            [data-testid="stSidebar"][aria-expanded="true"] > div:first-child {{
+                width: 320px !important;
+            }}
+            [data-testid="stSidebar"][aria-expanded="false"] {{
+                width: 0 !important;
+                min-width: 0 !important;
+            }}
+            [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+                gap: 0.9rem !important;
             }}
             [data-testid="stSidebar"] h1,
             [data-testid="stSidebar"] h2 {{
-                font-size: 22px !important;
-                font-weight: 600 !important;
+                font-family: 'Figtree', sans-serif !important;
+                font-size: 24px !important;
+                font-weight: 700 !important;
+                line-height: 1.15 !important;
+                white-space: nowrap !important;
+                background: linear-gradient(180deg, #FFFFFF 0%, #8E8E98 100%);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
             }}
-            [data-testid="stSidebar"] p,
             [data-testid="stSidebar"] label,
-            [data-testid="stSidebar"] button {{
-                font-size: 16px !important;
+            [data-testid="stSidebar"] label p,
+            [data-testid="stSidebar"] button,
+            [data-testid="stSidebar"] button p,
+            [data-testid="stSidebar"] [data-testid="stExpander"] summary,
+            [data-testid="stSidebar"] [data-testid="stExpander"] summary p {{
+                font-size: 18px !important;
+                font-weight: 500 !important;
+                margin: 0 !important;
+            }}
+            [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+            [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{
+                font-size: 15px !important;
+                font-weight: 400 !important;
+                color: #A1A1AA !important;
+            }}
+            [data-testid="stSidebar"] [data-testid="stMetricValue"] {{
+                font-family: 'Figtree', sans-serif !important;
+                font-size: 44px !important;
+                font-weight: 700 !important;
+                line-height: 1.1 !important;
+            }}
+            [data-testid="stSidebar"] button,
+            [data-testid="stSidebar"] [data-testid="stExpander"] summary {{
+                min-height: 52px !important;
+                height: 52px !important;
+                width: 100% !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                gap: 0.6rem !important;
+                padding: 0 1rem !important;
+                border-radius: 14px !important;
+                transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+            }}
+            [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
+            [data-testid="stSidebar"] [data-testid="stExpander"] {{
+                min-height: 52px !important;
+                border-radius: 14px !important;
+                transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+            }}
+            [data-testid="stSidebar"] button:hover,
+            [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"]:hover,
+            [data-testid="stSidebar"] [data-testid="stExpander"]:hover {{
+                border-color: rgba(245, 180, 65, 0.55) !important;
+                box-shadow: 0 0 18px rgba(245, 158, 11, 0.16) !important;
             }}
             [data-testid="stHeader"] {{
                 background: transparent !important;
                 z-index: 3;
             }}
             [data-testid="stSidebarCollapsedControl"] {{
+                position: fixed !important;
+                top: 0.75rem !important;
+                left: 0.75rem !important;
                 visibility: visible !important;
                 opacity: 1 !important;
                 color: #E4E4E7 !important;
-                z-index: 4;
+                z-index: 5 !important;
             }}
             .cka-bg-layer {{
                 position: fixed;
@@ -118,15 +184,30 @@ def render_background_atmosphere(dimmed: bool) -> None:
             .stMainBlockContainer {{
                 position: relative;
                 z-index: 1;
+                width: 100% !important;
                 padding-bottom: 1rem !important;
             }}
             .st-key-hero_center {{
+                width: 100% !important;
+                max-width: 100% !important;
                 min-height: calc(100vh - 160px);
                 display: flex !important;
                 flex-direction: column !important;
                 justify-content: center !important;
                 align-items: center !important;
+                text-align: center !important;
                 gap: 1.5rem;
+            }}
+            .st-key-hero_center > div {{
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+            }}
+            .st-key-hero_center [data-testid="stElementContainer"] {{
+                width: 100% !important;
+                display: flex !important;
+                justify-content: center !important;
             }}
             .cka-hero-wrap {{
                 text-align: center;
@@ -147,19 +228,22 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 background-clip: text;
             }}
             .st-key-hero_search_box {{
-                width: min(600px, calc(100vw - 2rem)) !important;
+                width: min(600px, 92vw) !important;
                 max-width: 600px !important;
-                margin: 0 auto !important;
+                margin: 0 auto 0.25rem auto !important;
                 animation: cka-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.10s both;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] {{
                 background-color: #0B0B0F !important;
                 border: 1px solid #27272A !important;
                 border-radius: 16px !important;
+                width: 100% !important;
                 height: 64px !important;
                 min-height: 64px !important;
                 max-height: 64px !important;
                 display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
                 align-items: center !important;
                 padding: 0 0.75rem !important;
                 box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
@@ -174,13 +258,28 @@ def render_background_atmosphere(dimmed: bool) -> None:
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] > div {{
                 display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: nowrap !important;
                 align-items: center !important;
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
                 width: 100% !important;
                 border: none !important;
                 box-shadow: none !important;
                 background: transparent !important;
             }}
+            .st-key-hero_search_box [data-testid="stChatInput"] > div > div {{
+                display: flex !important;
+                align-items: center !important;
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
+            }}
             .st-key-hero_search_box [data-testid="stChatInput"] textarea {{
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
                 font-family: 'Figtree', sans-serif !important;
                 font-size: 18px !important;
                 line-height: 26px !important;
@@ -188,17 +287,26 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 min-height: 44px !important;
                 max-height: 44px !important;
                 padding: 9px 0.75rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                resize: none !important;
                 border: none !important;
                 box-shadow: none !important;
                 background: transparent !important;
+            }}
+            .st-key-hero_search_box [data-testid="stChatInput"] textarea::placeholder {{
+                white-space: nowrap !important;
                 overflow: hidden !important;
-                resize: none !important;
+                text-overflow: ellipsis !important;
             }}
             .st-key-hero_search_box [data-testid="stChatInputSubmitButton"] {{
+                flex: 0 0 auto !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 align-self: center !important;
+                position: static !important;
                 height: 40px !important;
                 width: 40px !important;
                 color: #A1A1AA !important;
@@ -208,6 +316,8 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 width: auto !important;
                 max-width: 240px !important;
                 margin: 0 auto !important;
+                display: flex !important;
+                justify-content: center !important;
                 animation: cka-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
             }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] {{
@@ -216,13 +326,15 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 -webkit-backdrop-filter: blur(12px) !important;
                 border: 1px solid #27272A !important;
                 border-radius: 999px !important;
-                padding: 0.5rem 1.25rem !important;
+                padding: 0.55rem 1.35rem !important;
                 min-height: 0 !important;
-                display: flex !important;
+                display: inline-flex !important;
+                flex-direction: row !important;
                 align-items: center !important;
                 justify-content: center !important;
                 text-align: center !important;
                 gap: 0.5rem !important;
+                margin: 0 auto !important;
                 cursor: pointer !important;
                 transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
             }}
@@ -232,17 +344,24 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 box-shadow: 0 0 20px rgba(245, 158, 11, 0.20) !important;
             }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] svg {{
-                display: inline-block !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
                 width: 18px !important;
                 height: 18px !important;
                 color: #E4E4E7 !important;
                 flex-shrink: 0 !important;
+                margin: 0 !important;
             }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"] {{
-                display: flex !important;
+                display: inline-flex !important;
+                flex-direction: row !important;
                 align-items: center !important;
                 justify-content: center !important;
                 text-align: center !important;
+                gap: 0.45rem !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"] > div > span {{
                 display: none !important;
@@ -258,36 +377,6 @@ def render_background_atmosphere(dimmed: bool) -> None:
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] button {{
                 display: none !important;
             }}
-            .cka-status-pill {{
-                position: fixed;
-                left: 50%;
-                bottom: 1.25rem;
-                transform: translateX(-50%);
-                z-index: 2;
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                text-align: center;
-                gap: 0.55rem;
-                padding: 0.42rem 1rem;
-                border-radius: 999px;
-                background: rgba(11, 11, 15, 0.82);
-                backdrop-filter: blur(10px);
-                -webkit-backdrop-filter: blur(10px);
-                border: 1px solid #27272A;
-                font-family: 'Figtree', sans-serif !important;
-                font-size: 15px !important;
-                color: #A1A1AA;
-                pointer-events: none;
-            }}
-            .cka-status-dot {{
-                width: 8px;
-                height: 8px;
-                border-radius: 50%;
-                background-color: #22C55E;
-                box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
-                animation: cka-pulse 2.2s ease-in-out infinite;
-            }}
             @keyframes cka-fade-up {{
                 0% {{
                     opacity: 0;
@@ -297,10 +386,6 @@ def render_background_atmosphere(dimmed: bool) -> None:
                     opacity: 1;
                     transform: translateY(0);
                 }}
-            }}
-            @keyframes cka-pulse {{
-                0%, 100% {{ opacity: 1; transform: scale(1); }}
-                50% {{ opacity: 0.45; transform: scale(0.85); }}
             }}
             @media (max-width: 640px) {{
                 .st-key-hero_center {{
@@ -313,11 +398,14 @@ def render_background_atmosphere(dimmed: bool) -> None:
             @media (prefers-reduced-motion: reduce) {{
                 .cka-hero-wrap,
                 .st-key-hero_search_box,
-                .st-key-drop_pdf_pill,
-                .cka-status-dot {{
+                .st-key-drop_pdf_pill {{
                     animation: none !important;
                 }}
             }}
+            [data-testid="stChatInput"]{{position:relative!important;height:64px!important}}
+            [data-testid="stChatInput"] div{{position:static!important;height:62px!important;min-height:0!important;margin:0!important;padding:0!important}}
+            [data-testid="stChatInput"] textarea{{box-sizing:border-box!important;width:100%!important;height:62px!important;min-height:0!important;padding:19px 70px 19px 24px!important;line-height:24px!important;white-space:nowrap!important;overflow:hidden!important}}
+            [data-testid="stChatInputSubmitButton"]{{position:absolute!important;right:14px!important;top:50%!important;transform:translateY(-50%)!important}}
         </style>
         <div class="cka-bg-layer" aria-hidden="true">
             <canvas id="cka-star-canvas"></canvas>
@@ -685,16 +773,6 @@ if not has_messages:
                                 f"Indexed {added_count} chunks.",
                                 icon=":material/check_circle:",
                             )
-
-        chunk_count = vector_store.count()
-        st.html(
-            f"""
-            <div class="cka-status-pill">
-                <span class="cka-status-dot"></span>
-                <span>{chunk_count} chunk{"s" if chunk_count != 1 else ""} indexed</span>
-            </div>
-            """
-        )
 
     if prompt:
         hero_slot.empty()

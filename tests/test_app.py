@@ -59,7 +59,6 @@ class TestStreamlitApp(unittest.TestCase):
 
         self.assertFalse(at.exception)
         self.assertTrue(any("Ask your" in h.value for h in at.html))
-        self.assertTrue(any("3 chunks indexed" in h.value for h in at.html))
         self.assertEqual(at.sidebar.metric[0].value, "3")
         self.assertEqual(len(at.file_uploader(key="hero_pdf_uploader")), 1)
 

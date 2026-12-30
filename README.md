@@ -1,93 +1,55 @@
-# Company Knowledge Assistant – RAG Based AI Application
+# 📚 Company Knowledge Assistant
 
-An AI-powered internal knowledge assistant that lets employees upload company PDF documents and ask questions about their contents, returning grounded answers with document name and page-number citations.
+AI-powered RAG assistant that lets employees upload company PDFs and ask questions with grounded, page-cited answers.
 
-## Features
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)
+![PyPDF](https://img.shields.io/badge/PyPDF-Extraction-2B5B84)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-F59E0B)
+![Gemini](https://img.shields.io/badge/Gemini_API-gemini--4--hydrogen-4285F4?logo=googlegemini&logoColor=white)
 
-- **Multi-PDF Upload & Validation**: Upload multiple PDFs at once; invalid, empty, or encrypted files are caught cleanly without crashing.
-- **Page-Preserving Chunking**: Extracts text page-by-page with `pypdf` and splits it into overlapping chunks that preserve `source` and `page_number`.
-- **Local Semantic Embeddings**: Uses `sentence-transformers` (`all-MiniLM-L6-v2`) locally—no external embedding API calls required.
-- **Persistent Vector Search**: Stores embeddings and metadata in `chromadb` (`./data/vector_store`) for fast cosine-similarity search.
-- **Grounded Gemini Answers**: Uses the official `google-genai` SDK (`gemini-4-hydrogen`) instructed to answer *only* from retrieved excerpts, and clearly states when information is unavailable.
-- **Interactive Chat UI**: Clean Streamlit interface with chat history, collapsible source citations, and one-click chat/knowledge-base reset.
+## ✨ Features
+- **Multi-PDF Upload & Validation:** Upload multiple PDFs via the hero dropzone or sidebar; invalid, empty, or encrypted files are handled gracefully.
+- **Page-Preserving Chunking:** Extracts text page-by-page (`pypdf`) and splits into overlapping chunks (`500` chars, `100` overlap) with source & page metadata.
+- **Local Semantic Search:** Generates normalized embeddings locally (`all-MiniLM-L6-v2`) and queries ChromaDB (`cosine` similarity) with an adjustable threshold.
+- **Grounded Gemini Answers:** Answers strictly from retrieved excerpts using `google-genai` (`gemini-4-hydrogen`, `store=False`) and states when info is unavailable.
+- **Interactive Chat UI:** Dark starfield interface with collapsible sidebar, `/` search shortcut, source citations, and thumbs feedback.
 
-## Architecture & RAG Workflow
+## 🛠 Tech stack
+- **Frontend:** Streamlit (`src/app.py`, `.streamlit/config.toml`)
+- **PDF & Chunking:** PyPDF + custom overlapping chunker
+- **Embeddings & Vector DB:** Sentence Transformers + ChromaDB (`./data/vector_store`)
+- **LLM & Config:** Google Gemini (`google-genai`) + `python-dotenv`
 
-```text
-[PDF Upload] -> [PyPDF Extractor] -> [Overlapping Chunker] -> [Sentence Transformers] -> [ChromaDB]
-                                                                                            |
-[Streamlit Chat UI] <- [Gemini API (Grounded Answer + Citations)] <- [Top-K Semantic Search]
-```
-
-## Project Structure
-
-```text
-RAG/
-├── src/
-│   ├── __init__.py
-│   ├── app.py                 # Streamlit web interface
-│   ├── config.py              # Environment variables & validation
-│   ├── pdf_loader.py          # PDF validation & page-level extraction
-│   ├── chunker.py             # Overlapping text chunker
-│   ├── embeddings.py          # Sentence Transformers wrapper
-│   ├── vector_store.py        # ChromaDB storage & cosine search
-│   └── rag_pipeline.py        # End-to-end ingestion & Gemini Q&A
-├── tests/
-│   ├── __init__.py
-│   ├── test_config.py         # Configuration tests
-│   ├── test_pdf_loader.py     # PDF validation & extraction tests
-│   ├── test_chunker.py        # Chunking & metadata tests
-│   ├── test_embeddings.py     # Embedding wrapper tests
-│   ├── test_vector_store.py   # Vector search & filtering tests
-│   ├── test_rag_pipeline.py   # RAG pipeline unit tests
-│   └── test_end_to_end.py     # End-to-end integration tests
-├── data/
-│   ├── documents/             # Uploaded / source documents
-│   ├── processed/             # Processed intermediate artifacts
-│   └── vector_store/          # Local ChromaDB storage (gitignored)
-├── .env.example               # Template for environment variables
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-## Setup & Installation
-
-1. **Create and activate a virtual environment:**
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   ```
-
-2. **Install dependencies:**
-   ```powershell
-   pip install -r requirements.txt
-   ```
-
-3. **Configure environment variables:**
-   Copy `.env.example` to `.env` and set your Gemini API key:
-   ```env
-   GEMINI_API_KEY=your_actual_api_key
-   ```
-
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `GEMINI_API_KEY` | *(required)* | Your Google Gemini API key |
-| `GEMINI_MODEL` | `gemini-4-hydrogen` | Gemini model used for answer generation |
-| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Local Sentence Transformer model |
-| `CHUNK_SIZE` | `500` | Max characters per text chunk |
-| `CHUNK_OVERLAP` | `100` | Overlapping characters between adjacent chunks |
-| `TOP_K` | `4` | Number of chunks retrieved per question |
-| `CHROMA_PERSIST_DIR` | `./data/vector_store` | Directory for local ChromaDB storage |
-
-## Running the Application
-
+## 🚀 Setup
 ```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # Add your GEMINI_API_KEY
 streamlit run src/app.py
 ```
+Run tests: `python -m pytest -v`
 
-## Running Tests
-
-```powershell
-python -m unittest discover -s tests -v
+## 📁 Structure
+```text
+├── .streamlit/config.toml     # Dark theme & typography
+├── src/
+│   ├── app.py                 # Streamlit chat & upload UI
+│   ├── config.py              # Environment & validation
+│   ├── pdf_loader.py          # PDF validation & extraction
+│   ├── chunker.py             # Overlapping text chunker
+│   ├── embeddings.py          # Sentence Transformers wrapper
+│   ├── vector_store.py        # ChromaDB storage & search
+│   └── rag_pipeline.py        # End-to-end RAG & Gemini Q&A
+├── tests/                     # Unit, integration & AppTest UI tests
+├── data/vector_store/         # Local ChromaDB persistence (gitignored)
+├── .env.example
+└── requirements.txt
 ```
+
+## 📸 Screenshot
+![Company Knowledge Assistant Demo](docs/demo.png)
+
+## 👩‍💻 Author
+Built with ❤️ as a modular, beginner-friendly RAG application.
