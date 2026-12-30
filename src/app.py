@@ -54,11 +54,27 @@ def render_background_atmosphere(dimmed: bool) -> None:
     st.html(
         f"""
         <style>
-            @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+            @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
 
-            html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {{
+            html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebar"] {{
                 background-color: #050507 !important;
+                font-family: 'Figtree', sans-serif !important;
+            }}
+            .stApp p, .stApp label, .stApp button, .stApp input, .stApp textarea, .stApp h1, .stApp h2, .stApp h3 {{
                 font-family: 'Figtree', sans-serif;
+            }}
+            [data-testid="stSidebar"] {{
+                font-size: 16px !important;
+            }}
+            [data-testid="stSidebar"] h1,
+            [data-testid="stSidebar"] h2 {{
+                font-size: 22px !important;
+                font-weight: 600 !important;
+            }}
+            [data-testid="stSidebar"] p,
+            [data-testid="stSidebar"] label,
+            [data-testid="stSidebar"] button {{
+                font-size: 16px !important;
             }}
             [data-testid="stHeader"] {{
                 background: transparent !important;
@@ -110,7 +126,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 flex-direction: column !important;
                 justify-content: center !important;
                 align-items: center !important;
-                gap: 1.35rem;
+                gap: 1.5rem;
             }}
             .cka-hero-wrap {{
                 text-align: center;
@@ -119,10 +135,11 @@ def render_background_atmosphere(dimmed: bool) -> None:
             }}
             .cka-hero-title {{
                 margin: 0;
-                font-family: 'Figtree', sans-serif;
-                font-size: clamp(2.75rem, 6vw, 5rem);
+                padding-bottom: 0.14em;
+                font-family: 'Figtree', sans-serif !important;
+                font-size: clamp(56px, 7vw, 112px);
                 font-weight: 600;
-                line-height: 1.04;
+                line-height: 1.1;
                 letter-spacing: -0.035em;
                 background: linear-gradient(180deg, #FFFFFF 0%, #8E8E98 100%);
                 -webkit-background-clip: text;
@@ -130,21 +147,21 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 background-clip: text;
             }}
             .st-key-hero_search_box {{
-                width: min(400px, calc(100vw - 2rem)) !important;
-                max-width: 400px !important;
+                width: min(600px, calc(100vw - 2rem)) !important;
+                max-width: 600px !important;
                 margin: 0 auto !important;
                 animation: cka-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.10s both;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] {{
                 background-color: #0B0B0F !important;
                 border: 1px solid #27272A !important;
-                border-radius: 14px !important;
-                height: 56px !important;
-                min-height: 56px !important;
-                max-height: 56px !important;
+                border-radius: 16px !important;
+                height: 64px !important;
+                min-height: 64px !important;
+                max-height: 64px !important;
                 display: flex !important;
                 align-items: center !important;
-                padding: 0 0.55rem !important;
+                padding: 0 0.75rem !important;
                 box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
                 transition: border-color 0.25s ease, box-shadow 0.25s ease;
             }}
@@ -159,15 +176,21 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 display: flex !important;
                 align-items: center !important;
                 width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] textarea {{
                 font-family: 'Figtree', sans-serif !important;
-                font-size: 0.94rem !important;
-                line-height: 24px !important;
-                height: 40px !important;
-                min-height: 40px !important;
-                max-height: 40px !important;
-                padding: 8px 0.75rem !important;
+                font-size: 18px !important;
+                line-height: 26px !important;
+                height: 44px !important;
+                min-height: 44px !important;
+                max-height: 44px !important;
+                padding: 9px 0.75rem !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: transparent !important;
                 overflow: hidden !important;
                 resize: none !important;
             }}
@@ -176,8 +199,8 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 align-items: center !important;
                 justify-content: center !important;
                 align-self: center !important;
-                height: 36px !important;
-                width: 36px !important;
+                height: 40px !important;
+                width: 40px !important;
                 color: #A1A1AA !important;
                 margin: 0 !important;
             }}
@@ -193,11 +216,12 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 -webkit-backdrop-filter: blur(12px) !important;
                 border: 1px solid #27272A !important;
                 border-radius: 999px !important;
-                padding: 0.45rem 1.15rem !important;
+                padding: 0.5rem 1.25rem !important;
                 min-height: 0 !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
+                text-align: center !important;
                 gap: 0.5rem !important;
                 cursor: pointer !important;
                 transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
@@ -207,15 +231,27 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 border-color: rgba(245, 180, 65, 0.55) !important;
                 box-shadow: 0 0 20px rgba(245, 158, 11, 0.20) !important;
             }}
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] svg {{
+                display: inline-block !important;
+                width: 18px !important;
+                height: 18px !important;
+                color: #E4E4E7 !important;
+                flex-shrink: 0 !important;
+            }}
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"] {{
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                text-align: center !important;
+            }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"] > div > span {{
                 display: none !important;
             }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"]::after {{
                 content: "Drop PDF";
-                font-family: 'JetBrains Mono', monospace;
-                font-size: 0.75rem;
-                text-transform: uppercase;
-                letter-spacing: 0.06em;
+                font-family: 'Figtree', sans-serif !important;
+                font-size: 15px !important;
+                font-weight: 500 !important;
                 color: #E4E4E7;
             }}
             .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] small,
@@ -230,22 +266,23 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 z-index: 2;
                 display: inline-flex;
                 align-items: center;
-                gap: 0.5rem;
-                padding: 0.35rem 0.85rem;
+                justify-content: center;
+                text-align: center;
+                gap: 0.55rem;
+                padding: 0.42rem 1rem;
                 border-radius: 999px;
                 background: rgba(11, 11, 15, 0.82);
                 backdrop-filter: blur(10px);
                 -webkit-backdrop-filter: blur(10px);
                 border: 1px solid #27272A;
-                font-family: 'JetBrains Mono', monospace;
-                font-size: 0.70rem;
-                letter-spacing: 0.04em;
+                font-family: 'Figtree', sans-serif !important;
+                font-size: 15px !important;
                 color: #A1A1AA;
                 pointer-events: none;
             }}
             .cka-status-dot {{
-                width: 7px;
-                height: 7px;
+                width: 8px;
+                height: 8px;
                 border-radius: 50%;
                 background-color: #22C55E;
                 box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
@@ -270,7 +307,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                     min-height: calc(100vh - 180px);
                 }}
                 .cka-hero-title {{
-                    font-size: 2.5rem;
+                    font-size: 56px;
                 }}
             }}
             @media (prefers-reduced-motion: reduce) {{
