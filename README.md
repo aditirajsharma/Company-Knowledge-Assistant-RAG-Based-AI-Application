@@ -49,7 +49,7 @@ Run tests: `python -m pytest -v`
 ```
 
 ## 📸 Screenshot
-![Company Knowledge Assistant Demo](docs/demo.png)
+![Company Knowledge Assistant Demo](docs/demo.jpg)
 
 ## 👩‍💻 Author
 Built with ❤️ as a modular, beginner-friendly RAG application.
