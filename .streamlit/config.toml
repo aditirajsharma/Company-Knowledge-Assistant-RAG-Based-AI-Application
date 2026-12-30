@@ -1,7 +1,8 @@
 [theme]
 base = "dark"
-font = "sans-serif"
-codeFont = "monospace"
+font = "Figtree:https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap"
+headingFont = "Figtree:https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
 primaryColor = "#52525B"
 backgroundColor = "#050507"
 secondaryBackgroundColor = "#0E0E12"
