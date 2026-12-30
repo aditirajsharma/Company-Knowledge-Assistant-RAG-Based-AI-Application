@@ -53,3 +53,6 @@ Run tests: `python -m pytest -v`
 
 ## 👩‍💻 Author
 Built with ❤️ as a modular, beginner-friendly RAG application.
+
+## Website Link
+https://company-knowledge-assistant-rag-based-ai-application.streamlit.app/
