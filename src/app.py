@@ -15,24 +15,6 @@ from src.embeddings import EmbeddingModel
 from src.rag_pipeline import RAGPipeline, SourceReference
 from src.vector_store import VectorStore
 
-SUGGESTIONS_ROW_1: list[tuple[str, str]] = [
-    ("Summarize leave policy", "What is the company leave and PTO policy?"),
-    ("Security and VPN rules", "What are the security, MFA, and VPN requirements?"),
-    ("Expense reimbursement", "How do expense reimbursements and travel claims work?"),
-    ("Remote work guidelines", "What is the remote and hybrid work policy?"),
-    ("Onboarding checklist", "What are the steps in the new employee onboarding checklist?"),
-    ("Holiday calendar", "Which public holidays and company days off are listed?"),
-]
-
-SUGGESTIONS_ROW_2: list[tuple[str, str]] = [
-    ("Password policy", "What are the password complexity and rotation rules?"),
-    ("Health benefits", "What health and insurance benefits are covered?"),
-    ("Equipment requests", "How do employees request laptops or office equipment?"),
-    ("Incident reporting", "How should security or IT incidents be reported?"),
-    ("Travel approval", "What is the approval process for business travel?"),
-    ("Performance reviews", "When and how are performance reviews conducted?"),
-]
-
 
 @st.cache_resource
 def get_pipeline_components() -> tuple[Settings, EmbeddingModel, VectorStore]:
@@ -50,10 +32,22 @@ def init_session_state() -> None:
     """Ensure chat history and uploaded document tracking exist in session state."""
     st.session_state.setdefault("messages", [])
     st.session_state.setdefault("uploaded_docs", [])
+    st.session_state.setdefault("hero_ingested_files", set())
+
+
+def ingest_uploaded_files(pipeline: RAGPipeline, uploaded_files: list) -> tuple[int, list[str]]:
+    """Run PDF ingestion and record newly indexed filenames in session state."""
+    file_inputs = [(f, f.name) for f in uploaded_files]
+    added_count, errors = pipeline.ingest_pdfs(file_inputs)
+    if added_count > 0:
+        for f in uploaded_files:
+            if f.name not in st.session_state.uploaded_docs:
+                st.session_state.uploaded_docs.append(f.name)
+    return added_count, errors
 
 
 def render_background_atmosphere(dimmed: bool) -> None:
-    """Render an interactive 40px starfield canvas and warm bottom wave."""
+    """Render an interactive 40px starfield canvas, warm wave, and '/' shortcut."""
     canvas_opacity = "0.28" if dimmed else "0.95"
     wave_opacity = "0.20" if dimmed else "0.80"
 
@@ -111,16 +105,17 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 padding-bottom: 1rem !important;
             }}
             .st-key-hero_center {{
-                min-height: calc(100vh - 210px);
+                min-height: calc(100vh - 160px);
                 display: flex !important;
                 flex-direction: column !important;
                 justify-content: center !important;
                 align-items: center !important;
-                gap: 1.5rem;
+                gap: 1.35rem;
             }}
             .cka-hero-wrap {{
                 text-align: center;
                 padding: 0 1rem;
+                animation: cka-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
             }}
             .cka-hero-title {{
                 margin: 0;
@@ -138,6 +133,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 width: min(400px, calc(100vw - 2rem)) !important;
                 max-width: 400px !important;
                 margin: 0 auto !important;
+                animation: cka-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.10s both;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] {{
                 background-color: #0B0B0F !important;
@@ -150,6 +146,14 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 align-items: center !important;
                 padding: 0 0.55rem !important;
                 box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+                transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            }}
+            .st-key-hero_search_box [data-testid="stChatInput"]:focus-within {{
+                border-color: rgba(245, 180, 65, 0.55) !important;
+                box-shadow:
+                    0 0 0 1px rgba(245, 180, 65, 0.35),
+                    0 0 28px rgba(245, 158, 11, 0.18),
+                    0 12px 34px rgba(0, 0, 0, 0.6) !important;
             }}
             .st-key-hero_search_box [data-testid="stChatInput"] > div {{
                 display: flex !important;
@@ -177,88 +181,103 @@ def render_background_atmosphere(dimmed: bool) -> None:
                 color: #A1A1AA !important;
                 margin: 0 !important;
             }}
-            .st-key-marquee_wrapper {{
-                position: fixed !important;
-                left: 0 !important;
-                right: 0 !important;
-                bottom: 1.15rem !important;
-                z-index: 2 !important;
-                width: 100vw !important;
-                overflow: hidden !important;
-                padding: 0.25rem 0 !important;
-                mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-            }}
-            .st-key-marquee_row_1 > div,
-            .st-key-marquee_row_2 > div {{
-                display: flex !important;
-                flex-direction: row !important;
-                flex-wrap: nowrap !important;
-                align-items: center !important;
-                width: max-content !important;
-                gap: 0.65rem !important;
-                padding: 0.25rem 0 !important;
-            }}
-            .st-key-marquee_row_1 [data-testid="stElementContainer"],
-            .st-key-marquee_row_2 [data-testid="stElementContainer"] {{
+            .st-key-drop_pdf_pill {{
                 width: auto !important;
-                flex: 0 0 auto !important;
+                max-width: 240px !important;
+                margin: 0 auto !important;
+                animation: cka-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
             }}
-            .st-key-marquee_row_1 > div {{
-                animation: cka-marquee-left 42s linear infinite;
-            }}
-            .st-key-marquee_row_2 > div {{
-                animation: cka-marquee-right 46s linear infinite;
-            }}
-            .st-key-marquee_wrapper:hover .st-key-marquee_row_1 > div,
-            .st-key-marquee_wrapper:hover .st-key-marquee_row_2 > div {{
-                animation-play-state: paused;
-            }}
-            .st-key-marquee_wrapper button {{
-                font-family: 'JetBrains Mono', monospace !important;
-                text-transform: uppercase !important;
-                font-size: 0.72rem !important;
-                letter-spacing: 0.06em !important;
-                background-color: #0B0B0F !important;
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] {{
+                background: rgba(255, 255, 255, 0.04) !important;
+                backdrop-filter: blur(12px) !important;
+                -webkit-backdrop-filter: blur(12px) !important;
                 border: 1px solid #27272A !important;
-                color: #A1A1AA !important;
                 border-radius: 999px !important;
-                padding: 0.42rem 0.95rem !important;
-                white-space: nowrap !important;
-                width: auto !important;
-                transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+                padding: 0.45rem 1.15rem !important;
+                min-height: 0 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 0.5rem !important;
+                cursor: pointer !important;
+                transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
             }}
-            .st-key-marquee_wrapper button:hover {{
-                color: #FFFFFF !important;
-                border-color: #52525B !important;
-                background-color: #141419 !important;
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"]:hover {{
+                background: rgba(255, 255, 255, 0.07) !important;
+                border-color: rgba(245, 180, 65, 0.55) !important;
+                box-shadow: 0 0 20px rgba(245, 158, 11, 0.20) !important;
             }}
-            @keyframes cka-marquee-left {{
-                0% {{ transform: translateX(0); }}
-                100% {{ transform: translateX(-50%); }}
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"] > div > span {{
+                display: none !important;
             }}
-            @keyframes cka-marquee-right {{
-                0% {{ transform: translateX(-50%); }}
-                100% {{ transform: translateX(0); }}
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzoneInstructions"]::after {{
+                content: "Drop PDF";
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: #E4E4E7;
+            }}
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] small,
+            .st-key-drop_pdf_pill [data-testid="stFileUploaderDropzone"] button {{
+                display: none !important;
+            }}
+            .cka-status-pill {{
+                position: fixed;
+                left: 50%;
+                bottom: 1.25rem;
+                transform: translateX(-50%);
+                z-index: 2;
+                display: inline-flex;
+                align-items: center;
+                gap: 0.5rem;
+                padding: 0.35rem 0.85rem;
+                border-radius: 999px;
+                background: rgba(11, 11, 15, 0.82);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid #27272A;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.70rem;
+                letter-spacing: 0.04em;
+                color: #A1A1AA;
+                pointer-events: none;
+            }}
+            .cka-status-dot {{
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background-color: #22C55E;
+                box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+                animation: cka-pulse 2.2s ease-in-out infinite;
+            }}
+            @keyframes cka-fade-up {{
+                0% {{
+                    opacity: 0;
+                    transform: translateY(14px);
+                }}
+                100% {{
+                    opacity: 1;
+                    transform: translateY(0);
+                }}
+            }}
+            @keyframes cka-pulse {{
+                0%, 100% {{ opacity: 1; transform: scale(1); }}
+                50% {{ opacity: 0.45; transform: scale(0.85); }}
             }}
             @media (max-width: 640px) {{
                 .st-key-hero_center {{
-                    min-height: calc(100vh - 230px);
+                    min-height: calc(100vh - 180px);
                 }}
                 .cka-hero-title {{
                     font-size: 2.5rem;
                 }}
-                .st-key-marquee_wrapper {{
-                    bottom: 0.75rem !important;
-                }}
-                .st-key-marquee_wrapper button {{
-                    font-size: 0.66rem !important;
-                    padding: 0.35rem 0.75rem !important;
-                }}
             }}
             @media (prefers-reduced-motion: reduce) {{
-                .st-key-marquee_row_1 > div,
-                .st-key-marquee_row_2 > div {{
+                .cka-hero-wrap,
+                .st-key-hero_search_box,
+                .st-key-drop_pdf_pill,
+                .cka-status-dot {{
                     animation: none !important;
                 }}
             }}
@@ -303,7 +322,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                         for (let c = 0; c < cols; c++) {{
                             const hx = c * GRID + GRID * 0.5;
                             const hy = r * GRID + GRID * 0.5;
-                            const shape = (r * 7 + c * 13) % 3; // 0: 4-pt sparkle, 1: plus, 2: diamond
+                            const shape = (r * 7 + c * 13) % 3;
                             stars.push({{
                                 hx,
                                 hy,
@@ -313,7 +332,7 @@ def render_background_atmosphere(dimmed: bool) -> None:
                                 vy: 0,
                                 glow: 0,
                                 shape,
-                                size: 4.2 + ((r + c) % 2) * 0.8, // 8-10px visual span
+                                size: 4.2 + ((r + c) % 2) * 0.8,
                                 trail: [],
                             }});
                         }}
@@ -324,7 +343,6 @@ def render_background_atmosphere(dimmed: bool) -> None:
                     ctx.fillStyle = color;
                     ctx.strokeStyle = color;
                     if (shape === 0) {{
-                        // 4-point sparkle star
                         const inner = size * 0.28;
                         ctx.beginPath();
                         ctx.moveTo(x, y - size);
@@ -338,7 +356,6 @@ def render_background_atmosphere(dimmed: bool) -> None:
                         ctx.closePath();
                         ctx.fill();
                     }} else if (shape === 1) {{
-                        // Crisp plus/cross star
                         ctx.lineWidth = 1.25;
                         ctx.beginPath();
                         ctx.moveTo(x - size * 0.85, y);
@@ -347,7 +364,6 @@ def render_background_atmosphere(dimmed: bool) -> None:
                         ctx.lineTo(x, y + size * 0.85);
                         ctx.stroke();
                     }} else {{
-                        // Diamond star
                         ctx.beginPath();
                         ctx.moveTo(x, y - size * 0.9);
                         ctx.lineTo(x + size * 0.72, y);
@@ -377,7 +393,6 @@ def render_background_atmosphere(dimmed: bool) -> None:
                             }}
                         }}
 
-                        // Smooth spring return
                         s.vx += (s.hx - s.x) * 0.065;
                         s.vy += (s.hy - s.y) * 0.065;
                         s.vx *= 0.80;
@@ -431,18 +446,38 @@ def render_background_atmosphere(dimmed: bool) -> None:
                     mouse.active = false;
                 }}
 
+                function onKeyDown(e) {{
+                    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+                    const active = document.activeElement;
+                    if (
+                        active &&
+                        (active.tagName === "INPUT" ||
+                            active.tagName === "TEXTAREA" ||
+                            active.isContentEditable)
+                    ) {{
+                        return;
+                    }}
+                    const input = document.querySelector('[data-testid="stChatInput"] textarea');
+                    if (input) {{
+                        e.preventDefault();
+                        input.focus();
+                    }}
+                }}
+
                 buildGrid();
                 renderFrame();
 
                 window.addEventListener("mousemove", onMouseMove, {{ passive: true }});
                 window.addEventListener("mouseleave", onMouseLeave);
                 window.addEventListener("resize", buildGrid);
+                window.addEventListener("keydown", onKeyDown);
 
                 window.__ckaStarCleanup = () => {{
                     if (rafId) window.cancelAnimationFrame(rafId);
                     window.removeEventListener("mousemove", onMouseMove);
                     window.removeEventListener("mouseleave", onMouseLeave);
                     window.removeEventListener("resize", buildGrid);
+                    window.removeEventListener("keydown", onKeyDown);
                 }};
             }})();
         </script>
@@ -486,16 +521,12 @@ def render_sidebar(pipeline: RAGPipeline, vector_store: VectorStore) -> float:
                 st.warning("Select at least one PDF file first.", icon=":material/warning:")
             else:
                 with st.spinner("Extracting text and indexing chunks..."):
-                    file_inputs = [(f, f.name) for f in uploaded_files]
-                    added_count, errors = pipeline.ingest_pdfs(file_inputs)
+                    added_count, errors = ingest_uploaded_files(pipeline, uploaded_files)
 
                 for err in errors:
                     st.error(err, icon=":material/error:")
 
                 if added_count > 0:
-                    for f in uploaded_files:
-                        if f.name not in st.session_state.uploaded_docs:
-                            st.session_state.uploaded_docs.append(f.name)
                     st.success(
                         f"Indexed {added_count} text chunks.",
                         icon=":material/check_circle:",
@@ -540,6 +571,7 @@ def render_sidebar(pipeline: RAGPipeline, vector_store: VectorStore) -> float:
         ):
             vector_store.clear()
             st.session_state.uploaded_docs = []
+            st.session_state.hero_ingested_files = set()
             st.rerun()
 
     return min_similarity
@@ -590,17 +622,42 @@ if not has_messages:
                     submit_mode="disable",
                     key="chat_input",
                 )
-        with st.container(key="marquee_wrapper"):
-            with st.container(key="marquee_row_1", horizontal=True):
-                for copy_idx in range(2):
-                    for idx, (label, question) in enumerate(SUGGESTIONS_ROW_1):
-                        if st.button(label, key=f"suggestion_r1_{copy_idx}_{idx}"):
-                            prompt = question
-            with st.container(key="marquee_row_2", horizontal=True):
-                for copy_idx in range(2):
-                    for idx, (label, question) in enumerate(SUGGESTIONS_ROW_2):
-                        if st.button(label, key=f"suggestion_r2_{copy_idx}_{idx}"):
-                            prompt = question
+            with st.container(key="drop_pdf_pill"):
+                hero_files = st.file_uploader(
+                    "Drop PDF",
+                    type=["pdf"],
+                    accept_multiple_files=True,
+                    label_visibility="collapsed",
+                    key="hero_pdf_uploader",
+                )
+                if hero_files:
+                    pending = [
+                        f
+                        for f in hero_files
+                        if (f.name, f.size) not in st.session_state.hero_ingested_files
+                    ]
+                    if pending:
+                        with st.spinner("Indexing PDF..."):
+                            added_count, errors = ingest_uploaded_files(pipeline, pending)
+                        for f in pending:
+                            st.session_state.hero_ingested_files.add((f.name, f.size))
+                        for err in errors:
+                            st.error(err, icon=":material/error:")
+                        if added_count > 0:
+                            st.success(
+                                f"Indexed {added_count} chunks.",
+                                icon=":material/check_circle:",
+                            )
+
+        chunk_count = vector_store.count()
+        st.html(
+            f"""
+            <div class="cka-status-pill">
+                <span class="cka-status-dot"></span>
+                <span>{chunk_count} chunk{"s" if chunk_count != 1 else ""} indexed</span>
+            </div>
+            """
+        )
 
     if prompt:
         hero_slot.empty()

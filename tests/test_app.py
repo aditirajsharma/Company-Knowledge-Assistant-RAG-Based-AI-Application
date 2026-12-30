@@ -59,8 +59,9 @@ class TestStreamlitApp(unittest.TestCase):
 
         self.assertFalse(at.exception)
         self.assertTrue(any("Ask your" in h.value for h in at.html))
+        self.assertTrue(any("3 chunks indexed" in h.value for h in at.html))
         self.assertEqual(at.sidebar.metric[0].value, "3")
-        self.assertTrue(len(at.button(key="suggestion_r1_0_0").label) > 0)
+        self.assertEqual(len(at.file_uploader(key="hero_pdf_uploader")), 1)
 
     def test_chat_submission_renders_answer_and_sources(self) -> None:
         fake_store = MagicMock()
